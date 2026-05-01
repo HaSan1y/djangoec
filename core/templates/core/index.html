@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}
+
+{% block title %}
+  Welcome
+{% endblock %}
+
+{% block content %}
+  <div class="space-y-10">
+    <section class="glass-panel overflow-hidden rounded-[2rem] p-10 relative">
+      <div class="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full bg-cyan-500/20 blur-3xl"></div>
+      <div class="grid gap-8 lg:grid-cols-2 lg:items-center">
+        <div class="space-y-6">
+          <p class="text-sm uppercase tracking-[0.35em] text-cyan-300">Modern marketplace</p>
+          <h1 class="text-5xl font-bold tracking-tight text-white">Discover curated items with a premium glassmorphism experience.</h1>
+          <p class="max-w-xl text-lg text-slate-200">Browse fresh listings, filter by category, and explore new products in a sleek, immersive trading environment.</p>
+          <div class="flex flex-wrap gap-4">
+            <a href="{% url 'item:items' %}" class="btn-primary">Browse items</a>
+            <a href="{% url 'item:new' %}" class="inline-flex items-center justify-center rounded-3xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/15">Sell your item</a>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% for item in items %}
+            <a href="{% url 'item:detail' item.id %}" class="card-3d glass-card overflow-hidden rounded-[2rem] p-6 transition hover:-translate-y-1">
+              {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}" class="mb-6 h-48 w-full rounded-[1.5rem] object-cover" />
+              {% endif %}
+              <div class="space-y-3">
+                <h3 class="text-xl font-semibold text-white">{{ item.name }}</h3>
+                <p class="text-slate-300">{{ item.description|truncatechars:70 }}</p>
+                <p class="font-semibold text-cyan-300">${{ item.price }}</p>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-2">
+      <article class="glass-card rounded-[2rem] p-10">
+        <h2 class="mb-6 text-3xl font-bold text-white">Featured categories</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% for category in categories %}
+            <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-6 text-white shadow-lg shadow-cyan-500/5">
+              <p class="text-xl font-semibold">{{ category.name }}</p>
+              <p class="mt-2 text-slate-300">{{ category.items.count }} items live</p>
+            </div>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="glass-panel rounded-[2rem] p-10">
+        <h2 class="mb-4 text-3xl font-bold text-white">How it works</h2>
+        <ol class="space-y-5 text-slate-300">
+          <li class="rounded-3xl border border-white/10 bg-white/5 p-6">Create an account and list your item with photos.</li>
+          <li class="rounded-3xl border border-white/10 bg-white/5 p-6">Search listings or filter by category.</li>
+          <li class="rounded-3xl border border-white/10 bg-white/5 p-6">Buy securely and get confirmed once payment completes.</li>
+        </ol>
+      </article>
+    </section>
+  </div>
+{% endblock %}

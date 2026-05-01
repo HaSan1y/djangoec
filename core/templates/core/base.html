@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}
+
+      {% endblock %}| Document
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      
+      html {
+        scroll-behavior: smooth;
+      }
+      
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 24%), radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.16), transparent 24%), linear-gradient(180deg, #020617 0%, #0d1727 100%);
+        color: #e2e8f0;
+      }
+      
+      .glass-panel {
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.35);
+      }
+      
+      .glass-card {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.4);
+      }
+      
+      .card-3d {
+        transform: perspective(1200px);
+        transition: transform 0.35s ease, box-shadow 0.35s ease;
+      }
+      
+      .card-3d:hover {
+        transform: perspective(1200px) rotateX(2deg) rotateY(-2deg) translateY(-8px);
+        box-shadow: 0 35px 70px rgba(15, 23, 42, 0.55);
+      }
+      
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        padding: 0.85rem 2rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+        color: white;
+        box-shadow: 0 18px 35px rgba(6, 78, 91, 0.25);
+      }
+      
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 22px 45px rgba(6, 78, 91, 0.32);
+      }
+      
+      input,
+      textarea,
+      select {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #e2e8f0;
+      }
+      
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: rgba(56, 189, 248, 0.7);
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+      }
+      
+      input::placeholder,
+      textarea::placeholder {
+        color: rgba(226, 232, 240, 0.65);
+      }
+      
+      form label,
+      form p {
+        color: #cbd5e1;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen">
+    <nav class="glass-panel sticky top-4 z-40 mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-[2rem] px-6 py-4 backdrop-blur-xl">
+      <a href="{% url 'core:index' %}" class="text-2xl font-bold tracking-wide text-white">MarketPlace</a>
+
+      <div class="hidden md:flex space-x-5 items-center">
+        <a href="{% url 'item:new' %}" class="text-slate-200 hover:text-cyan-200 font-medium">New Item</a>
+        <a href="{% url 'item:items' %}" class="text-slate-200 hover:text-cyan-200 font-medium">Browse</a>
+
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'conversation:inbox' %}" class="px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-300">Inbox</a>
+          <a href="{% url 'dashboard:index' %}" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition duration-300">Dashboard</a>
+          <span class="text-slate-200">Welcome, {{ request.user.username }}</span>
+          <form method="post" action="{% url 'core:logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="text-slate-200 hover:text-cyan-200 font-medium">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'core:signup' %}" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition duration-300">Sign up</a>
+          <a href="{% url 'core:login' %}" class="px-4 py-2 text-sm font-semibold bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition duration-300">Log in</a>
+        {% endif %}
+      </div>
+
+      <!-- Mobile menu button -->
+      <div class="md:hidden">
+        <button id="mobile-menu-button" class="text-gray-700 focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="md:hidden hidden glass-panel px-6 py-4">
+      <div class="flex flex-col space-y-4">
+        <a href="{% url 'item:new' %}" class="text-slate-200 hover:text-cyan-200 font-medium">New Item</a>
+        <a href="{% url 'item:items' %}" class="text-slate-200 hover:text-cyan-200 font-medium">Browse</a>
+
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'conversation:inbox' %}" class="px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-lg">Inbox</a>
+          <a href="{% url 'dashboard:index' %}" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg">Dashboard</a>
+          <span class="text-slate-200">Welcome, {{ request.user.username }}</span>
+          <form method="post" action="{% url 'core:logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="text-slate-200 hover:text-cyan-200 font-medium">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'core:signup' %}" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg">Sign up</a>
+          <a href="{% url 'core:login' %}" class="px-4 py-2 text-sm font-semibold bg-gray-600 text-white rounded-lg">Log in</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-6 py-4">
+      {% if messages %}
+        <div class="space-y-3">
+          {% for message in messages %}
+            <div class="rounded-lg border px-4 py-3 text-sm font-medium {% if message.tags == 'error' %}
+                
+                
+                
+                 bg-red-50 border-red-200 text-red-700
+
+
+
+              {% elif message.tags == 'success' %}
+                
+                
+                
+                 bg-green-50 border-green-200 text-green-700
+
+
+
+              {% else %}
+                
+                
+                
+                 bg-blue-50 border-blue-200 text-blue-700
+
+
+
+              {% endif %}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-10">
+      {% block content %}
+
+      {% endblock %}
+    </div>
+    <footer class="glass-panel mx-6 mb-6 rounded-[2rem] border-white/10 px-6 py-10 text-white shadow-2xl">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <h3 class="mb-4 font-semibold text-xl">About MarketPlace</h3>
+          <p class="text-gray-400">Your trusted platform for buying and selling items. Connect with sellers and find great deals.</p>
+        </div>
+
+        <div>
+          <h3 class="mb-4 font-semibold text-xl">Quick Links</h3>
+          <ul class="space-y-2">
+            <li>
+              <a href="{% url 'item:items' %}" class="text-gray-400 hover:text-white transition duration-300">Browse Items</a>
+            </li>
+            <li>
+              <a href="{% url 'item:new' %}" class="text-gray-400 hover:text-white transition duration-300">Sell Item</a>
+            </li>
+            <li>
+              <a href="{% url 'core:contact' %}" class="text-gray-400 hover:text-white transition duration-300">Contact Us</a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="mb-4 font-semibold text-xl">Support</h3>
+          <ul class="space-y-2">
+            <li>
+              <a href="#" class="text-gray-400 hover:text-white transition duration-300">Help Center</a>
+            </li>
+            <li>
+              <a href="#" class="text-gray-400 hover:text-white transition duration-300">Privacy Policy</a>
+            </li>
+            <li>
+              <a href="#" class="text-gray-400 hover:text-white transition duration-300">Terms of Service</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="max-w-6xl mx-auto mt-8 pt-8 border-t border-gray-800 text-center text-gray-400">
+        <p>&copy; 2024 MarketPlace. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById('mobile-menu-button').addEventListener('click', function () {
+        document.getElementById('mobile-menu').classList.toggle('hidden')
+      })
+    </script>
+  </body>
+</html>
